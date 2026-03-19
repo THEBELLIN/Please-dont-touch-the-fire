@@ -2,8 +2,23 @@ import Phaser from 'phaser';
 import { ENDINGS, REGULAR_ENDINGS } from '../data/endings.js';
 import { GameState } from '../state/GameState.js';
 
-// BadgeScene — shows the collection of unlocked badges.
-// Accessible from a button in MainScene (or after cutscene).
+// Badge positions — update these x/y values to match the blank spots
+// on your foreground asset. Open the PNG and note the center of each slot.
+const BADGE_POSITIONS = {
+  piromane:    { x: 100, y: 100 },
+  musicista:   { x: 200, y: 100 },
+  chef:        { x: 300, y: 100 },
+  pioggia:     { x: 400, y: 100 },
+  istruzioni:  { x: 500, y: 100 },
+  sartoria:    { x: 100, y: 200 },
+  hacker:      { x: 200, y: 200 },
+  starlink:    { x: 300, y: 200 },
+  spegnifuoco: { x: 400, y: 200 },
+  morse:       { x: 500, y: 200 },
+  dora:        { x: 150, y: 300 },
+  sleepy:      { x: 300, y: 300 },
+  specialista: { x: 450, y: 300 },
+};
 
 export class BadgeScene extends Phaser.Scene {
   constructor() {
@@ -11,43 +26,33 @@ export class BadgeScene extends Phaser.Scene {
   }
 
   create() {
+    // Foreground asset with blank badge slots
+    // Replace with: this.add.image(320, 180, 'badge_board');
     this.add.rectangle(320, 180, 640, 360, 0x111111);
 
-    this.add.text(320, 30, 'Brevetti', {
-      fontSize: '18px', fill: '#fff', fontFamily: 'monospace',
-    }).setOrigin(0.5);
-
     const unlocked = GameState.getUnlockedBadges();
-    const allEndings = [...REGULAR_ENDINGS, 'specialista'];
 
-    allEndings.forEach((id, i) => {
+    Object.entries(BADGE_POSITIONS).forEach(([id, pos]) => {
+      if (!unlocked.includes(id)) return;
+
       const ending = ENDINGS[id];
-      const col = i % 4;
-      const row = Math.floor(i / 4);
-      const x = 140 + col * 130;
-      const y = 80 + row * 80;
-      const isUnlocked = unlocked.includes(id);
 
-      // Badge circle
-      const color = isUnlocked ? this.getColor(ending.badgeColor) : 0x333333;
-      this.add.circle(x, y, 20, color);
-
-      // Badge name
-      this.add.text(x, y + 30, isUnlocked ? ending.badge : '???', {
-        fontSize: '8px', fill: isUnlocked ? '#fff' : '#555', fontFamily: 'monospace',
+      // Replace with: this.add.image(pos.x, pos.y, `badge_${id}`);
+      this.add.circle(pos.x, pos.y, 15, this.getColor(ending.badgeColor));
+      this.add.text(pos.x, pos.y + 22, ending.badge, {
+        fontSize: '7px', fill: '#fff', fontFamily: 'monospace',
       }).setOrigin(0.5);
     });
 
     // Counter
-    this.add.text(320, 330, `${unlocked.length} / ${allEndings.length}`, {
+    this.add.text(320, 345, `${unlocked.length} / ${Object.keys(BADGE_POSITIONS).length}`, {
       fontSize: '12px', fill: '#888', fontFamily: 'monospace',
     }).setOrigin(0.5);
 
-    // Back button
-    this.add.text(320, 350, '[ Indietro ]', {
+    // Back
+    this.add.text(30, 15, '← Indietro', {
       fontSize: '10px', fill: '#666', fontFamily: 'monospace',
-    }).setOrigin(0.5).setInteractive()
-      .on('pointerdown', () => this.scene.start('Main'));
+    }).setInteractive().on('pointerdown', () => this.scene.start('Main'));
   }
 
   getColor(name) {
