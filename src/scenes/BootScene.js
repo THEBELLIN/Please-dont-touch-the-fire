@@ -16,6 +16,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
-    this.scene.start('Main');
+    this.scene.start('NameInput');
   }
 }

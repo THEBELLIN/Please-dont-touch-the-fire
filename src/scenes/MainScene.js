@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GameState } from '../state/GameState.js';
 import { checkEndings, THRESHOLDS } from '../systems/EndingChecker.js';
+import { submitScore, isRegistered } from '../systems/Leaderboard.js';
 
 export class MainScene extends Phaser.Scene {
   constructor() {
@@ -108,6 +109,11 @@ export class MainScene extends Phaser.Scene {
     this.add.text(10, 10, '↺', { fontSize: '16px', fill: '#666' })
       .setInteractive()
       .on('pointerdown', () => this.resetGame());
+
+    // -- Leaderboard button --
+    this.add.text(30, 10, '🏆', { fontSize: '16px' })
+      .setInteractive()
+      .on('pointerdown', () => this.scene.start('Leaderboard'));
 
     // -- Settings panel (hidden) --
     this.settingsPanel = this.createSettingsPanel();
@@ -373,9 +379,12 @@ export class MainScene extends Phaser.Scene {
   }
 
   triggerEnding(endingId) {
-    // Stop all timers
     this.fireShrinkTimer.remove();
     GameState.unlockBadge(endingId);
+    // Submit updated score to leaderboard
+    if (isRegistered()) {
+      submitScore(GameState.getUnlockedBadges().length).catch(() => {});
+    }
     this.scene.start('Cutscene', { endingId });
   }
 

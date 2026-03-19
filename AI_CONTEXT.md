@@ -17,9 +17,12 @@ Player sits at a bonfire in the woods at night. Scout chief leaves and says "don
 - `src/state/GameState.js` — Singleton state manager. Tracks all game state (fire level, click counters, drag states, morse inputs, zones visited, etc.). Persists unlocked badges to localStorage under key `pdttf_badges`. `reset()` clears per-run state but NOT badges.
 - `src/systems/EndingChecker.js` — Pure function `checkEndings()` that evaluates all ending conditions against GameState and returns the first triggered ending id or null. Thresholds are exported constants.
 - `src/scenes/BootScene.js` — Asset preloading. Add `this.load.image()` / `this.load.spritesheet()` calls here.
-- `src/scenes/MainScene.js` — Main gameplay. Contains all interactive objects, drag&drop, torch/morse, fire shrink timer, zoom camera, settings panel. Calls `checkEndings()` after every interaction.
+- `src/scenes/NameInputScene.js` — First-time nickname prompt. Registers player in Firebase. Skipped if already registered (localStorage).
+- `src/scenes/MainScene.js` — Main gameplay. Contains all interactive objects, drag&drop, torch/morse, fire shrink timer, zoom camera, settings panel. Calls `checkEndings()` after every interaction. Submits score to Firebase on ending unlock.
 - `src/scenes/CutsceneScene.js` — Ending display. Fade to black, show ending name + text + badge. Per-ending custom animations are TODO.
 - `src/scenes/BadgeScene.js` — Badge collection grid showing unlocked/locked badges.
+- `src/scenes/LeaderboardScene.js` — Fetches and displays top 10 scores from Firebase.
+- `src/systems/Leaderboard.js` — Firebase integration: register player, submit/update score, fetch leaderboard. Player ID persisted in localStorage.
 
 ## Endings Summary
 
@@ -54,6 +57,8 @@ Player sits at a bonfire in the woods at night. Scout chief leaves and says "don
 - No real pixel art assets wired in yet — assets go in `public/assets/`, loaded in BootScene.
 - Cutscene animations are generic (fade + text) — per-ending animations are TODO.
 - Audio not implemented yet.
+- Leaderboard system implemented (Firebase Realtime DB). Needs Firebase URL configured.
+- Player name prompt on first visit, score auto-updates on each ending unlock.
 - Ending 11 (Dora) design is tentative — may change.
 
 ## Asset Format

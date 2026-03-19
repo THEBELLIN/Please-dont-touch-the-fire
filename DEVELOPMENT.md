@@ -129,3 +129,34 @@ npm run preview  # test the production build locally
 ```
 
 Output in `dist/` — deploy as static files to any web host.
+
+## Leaderboard
+
+Uses Firebase Realtime Database. Config in `src/systems/Leaderboard.js`.
+
+### Setup Firebase
+1. Go to https://console.firebase.google.com
+2. Create a project
+3. Enable Realtime Database (start in test mode)
+4. Copy the database URL
+5. Set `FIREBASE_URL` in `src/systems/Leaderboard.js`
+
+### Flow
+1. First visit → NameInputScene prompts for a nickname → stored in localStorage + Firebase
+2. Every time an ending is unlocked → score (badge count) is updated in Firebase
+3. Leaderboard scene fetches top 10 by badge count
+
+### Firebase Database Rules (test mode)
+```json
+{
+  "rules": {
+    ".read": true,
+    ".write": true,
+    "scores": {
+      ".indexOn": ["badges"]
+    }
+  }
+}
+```
+
+Note: test mode rules expire after 30 days. For the April Fools game this is fine.
